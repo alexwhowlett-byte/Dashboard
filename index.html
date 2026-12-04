@@ -223,6 +223,39 @@
       body { padding: 12px; }
       .dashboard-grid { grid-template-columns: 1fr; }
     }
+    
+    /* 5. Patrol Jotform Buttons */
+    .form-links {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .form-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--card-border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      color: var(--text-main);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .form-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .form-btn.urgent {
+      border-left-color: var(--danger);
+    }
   </style>
 </head>
 <body>
@@ -281,7 +314,28 @@
         />
       </a>
     </section>
-
+    
+    <!-- CARD 5: PATROL & MEDIC FORMS -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Patrol &amp; Medic Forms</span>
+        <span class="badge">Jotform</span>
+      </div>
+      <div class="form-links">
+        <a href="https://form.jotform.com/251403942116045" target="_blank" rel="noopener" class="form-btn urgent">
+          <span>Incident Report Forms</span>
+          <span>&nearr;</span>
+        </a>
+        <a href="https://form.jotform.com/251982694653067" target="_blank" rel="noopener" class="form-btn urgent">
+          <span>First Aid Accident Trail Inspection</span>
+          <span>&nearr;</span>
+        </a>
+        <a href="https://form.jotform.com/260042309466352" target="_blank" rel="noopener" class="form-btn">
+          <span>M check</span>
+          <span>&nearr;</span>
+        </a>
+      </div>
+    </section>
   </main>
 
   <script>
