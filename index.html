@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BIKE PARK WALES PATROL DASHBOARD</title>
+  <title>Personal Command Dashboard</title>
   <!-- Mozilla's iCal.js parser for reading Outlook .ics calendar feeds -->
   <script src="https://unpkg.com/ical.js@1.5.0/build/ical.min.js"></script>
   <style>
@@ -149,6 +149,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       background: rgba(15, 23, 42, 0.5);
       padding: 14px;
       border-radius: 10px;
@@ -158,6 +159,24 @@
       font-size: 2.2rem;
       font-weight: 700;
       color: var(--accent);
+    }
+
+    .sun-times {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .sun-times strong {
+      color: var(--text-main);
     }
 
     .forecast-list {
@@ -211,19 +230,6 @@
       border-radius: 10px;
     }
 
-    .error-msg {
-      color: var(--danger);
-      font-size: 0.85rem;
-      background: rgba(248, 113, 113, 0.1);
-      padding: 10px;
-      border-radius: 8px;
-    }
-
-    @media (max-width: 480px) {
-      body { padding: 12px; }
-      .dashboard-grid { grid-template-columns: 1fr; }
-    }
-    
     /* 5. Patrol Jotform Buttons */
     .form-links {
       display: flex;
@@ -255,6 +261,19 @@
 
     .form-btn.urgent {
       border-left-color: var(--danger);
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.85rem;
+      background: rgba(248, 113, 113, 0.1);
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 12px; }
+      .dashboard-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -314,7 +333,7 @@
         />
       </a>
     </section>
-    
+
     <!-- CARD 5: PATROL & MEDIC FORMS -->
     <section class="card">
       <div class="card-header">
@@ -326,7 +345,7 @@
           <span>Incident Report Forms</span>
           <span>&nearr;</span>
         </a>
-        <a href="https://form.jotform.com/251982694653067" target="_blank" rel="noopener" class="form-btn urgent">
+        <a href="https://form.jotform.com/251403942116045" target="_blank" rel="noopener" class="form-btn urgent">
           <span>First Aid Accident Trail Inspection</span>
           <span>&nearr;</span>
         </a>
@@ -336,6 +355,7 @@
         </a>
       </div>
     </section>
+
   </main>
 
   <script>
@@ -378,14 +398,14 @@
     }
 
     /**
-     * 2. FETCH & RENDER OPEN-METEO FORECAST
+     * 2. FETCH & RENDER OPEN-METEO FORECAST (SUNRISE/SET, GUSTS & FREEZING LEVEL)
      */
     async function loadOpenMeteo() {
       const container = document.getElementById("weather-content");
       document.getElementById("weather-location-label").textContent = CONFIG.weather.locationName;
 
       const { latitude, longitude, temperatureUnit, windSpeedUnit } = CONFIG.weather;
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=${temperatureUnit}&wind_speed_unit=${windSpeedUnit}&models=ukmo_seamless&timezone=auto&forecast_days=5`;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,weather_code&hourly=freezing_level_height&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&temperature_unit=${temperatureUnit}&wind_speed_unit=${windSpeedUnit}&models=ukmo_seamless&timezone=auto&forecast_days=5`;
 
       try {
         const res = await fetch(url);
@@ -395,6 +415,37 @@
         const unitSymbol = temperatureUnit === "fahrenheit" ? "°F" : "°C";
         const current = data.current;
         const daily = data.daily;
+
+        // Match current hour index for freezing level height (metres -> metres & feet)
+        const currentHourPrefix = current.time.slice(0, 13);
+        const hourIdx = data.hourly?.time?.findIndex(t => t.startsWith(currentHourPrefix)) ?? -1;
+        const freezeM = hourIdx !== -1 ? data.hourly.freezing_level_height[hourIdx] : null;
+        const freezeText = freezeM !== null && freezeM !== undefined
+          ? `${Math.round(freezeM)}m (${Math.round(freezeM * 3.28084)}ft)`
+          : "N/A";
+
+        // Highlight gusts in red if >= 35 mph
+        const gusts = Math.round(current.wind_gusts_10m ?? 0);
+        const gustStyle = gusts >= 35 ? "color: var(--danger); font-weight: 700;" : "color: var(--text-main); font-weight: 600;";
+
+        // Highlight freezing level in red if <= 500m
+        const freezeStyle = (freezeM !== null && freezeM <= 500) ? "color: var(--danger); font-weight: 700;" : "color: var(--text-main); font-weight: 600;";
+
+        // Today's sunrise and sunset (index 0)
+        const sunriseDate = new Date(daily.sunrise[0]);
+        const sunsetDate = new Date(daily.sunset[0]);
+        const timeOpts = { hour: "2-digit", minute: "2-digit" };
+        const sunriseStr = sunriseDate.toLocaleTimeString([], timeOpts);
+        const sunsetStr = sunsetDate.toLocaleTimeString([], timeOpts);
+
+        // Calculate time remaining until sunset
+        const diffMins = Math.round((sunsetDate - new Date()) / 60000);
+        let daylightStatus = "After sunset";
+        if (diffMins > 0) {
+          const hrs = Math.floor(diffMins / 60);
+          const mins = diffMins % 60;
+          daylightStatus = hrs > 0 ? `${hrs}h ${mins}m light left` : `${mins}m light left`;
+        }
 
         let dailyHtml = daily.time.map((dateStr, i) => {
           const dayLabel = new Date(dateStr + "T00:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
@@ -416,9 +467,15 @@
               <div style="font-size: 0.85rem; color: var(--text-muted);">${weatherCodeToText(current.weather_code)}</div>
             </div>
             <div style="text-align: right; font-size: 0.85rem; color: var(--text-muted);">
-              <div>Wind: ${current.wind_speed_10m} ${windSpeedUnit}</div>
+              <div>Wind: ${Math.round(current.wind_speed_10m)} ${windSpeedUnit} (Gusts: <span style="${gustStyle}">${gusts} ${windSpeedUnit}</span>)</div>
+              <div>Freezing Lvl: <span style="${freezeStyle}">${freezeText}</span></div>
               <div>Humidity: ${current.relative_humidity_2m}%</div>
             </div>
+          </div>
+          <div class="sun-times">
+            <span>Sunrise: <strong>${sunriseStr}</strong></span>
+            <span>Sunset: <strong>${sunsetStr}</strong></span>
+            <span style="color: var(--accent); font-weight: 600;">${daylightStatus}</span>
           </div>
           <div class="forecast-list">${dailyHtml}</div>
         `;
