@@ -211,6 +211,15 @@
       border-radius: 0 8px 8px 0;
     }
 
+    .event-item.expandable {
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .event-item.expandable:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
+
     .event-time {
       font-size: 0.8rem;
       color: var(--accent);
@@ -220,6 +229,42 @@
     .event-title {
       font-size: 0.95rem;
       font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .event-toggle-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 400;
+      flex-shrink: 0;
+    }
+
+    .event-location {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .event-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px solid rgba(51, 65, 85, 0.6);
+      white-space: pre-line;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .event-item.expanded .event-desc {
+      display: block;
+      -webkit-line-clamp: unset;
+      overflow: visible;
     }
 
     /* 4. Trail Map Card */
@@ -366,7 +411,7 @@
      */
     const CONFIG = {
       // 1. WeatherLink Embed URL
-      weatherStationEmbedUrl: "https://www.weatherlink.com/embeddablePage/show/adc4b0cd53534e1eb28794fd39806e08/slim",
+      weatherStationEmbedUrl: "https://www.weatherlink.com/embeddablePage/show/adc4b0cd53534e1eb28794fd39806e08/wide",
 
       // 2. Open-Meteo Forecast Settings (UK Met Office seamless model)
       weather: {
@@ -498,7 +543,7 @@
     }
 
     /**
-     * 3. FETCH & PARSE MICROSOFT OUTLOOK ICS FEED
+     * 3. FETCH & PARSE MICROSOFT OUTLOOK ICS FEED (CLICKABLE EXPANDABLE DETAILS)
      */
     async function loadOutlookCalendar() {
       const container = document.getElementById("calendar-content");
@@ -536,22 +581,76 @@
 
         container.innerHTML = upcoming.map(ev => {
           const start = ev.startDate.toJSDate();
-          const formatted = start.toLocaleString(undefined, {
-            weekday: "short", month: "short", day: "numeric",
-            hour: "2-digit", minute: "2-digit"
+          const end = ev.endDate.toJSDate();
+          const sameDay = start.toDateString() === end.toDateString();
+
+          const datePart = start.toLocaleDateString(undefined, {
+            weekday: "short", month: "short", day: "numeric"
           });
+          const startTime = start.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          const endTime = end.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+          let timeLabel = `${datePart} · ${startTime} – ${endTime}`;
+          if (ev.startDate.isDate) {
+            timeLabel = `${datePart} · All day`;
+          } else if (!sameDay) {
+            const endDatePart = end.toLocaleDateString(undefined, {
+              weekday: "short", month: "short", day: "numeric"
+            });
+            timeLabel = `${datePart} ${startTime} – ${endDatePart} ${endTime}`;
+          }
+
+          const locationHtml = ev.location
+            ? `<div class="event-location">📍 ${escapeHtml(ev.location)}</div>`
+            : "";
+
+          const rawDesc = cleanDescription(ev.description || "");
+          const hasLongDesc = rawDesc.length > 140 || rawDesc.split("\n").length > 3;
+          const descHtml = rawDesc
+            ? `<div class="event-desc">${escapeHtml(rawDesc)}</div>`
+            : "";
+
+          const hintHtml = hasLongDesc
+            ? `<span class="event-toggle-hint">Tap to expand</span>`
+            : "";
+
+          const itemClass = hasLongDesc ? "event-item expandable" : "event-item";
+
           return `
-            <div class="event-item">
-              <div class="event-time">${formatted}</div>
-              <div class="event-title">${escapeHtml(ev.summary || "Untitled Event")}</div>
+            <div class="${itemClass}">
+              <div class="event-time">${timeLabel}</div>
+              <div class="event-title">
+                <span>${escapeHtml(ev.summary || "Untitled Event")}</span>
+                ${hintHtml}
+              </div>
+              ${locationHtml}
+              ${descHtml}
             </div>`;
         }).join("");
+
+        container.querySelectorAll(".event-item.expandable").forEach(item => {
+          item.addEventListener("click", () => {
+            item.classList.toggle("expanded");
+            const hint = item.querySelector(".event-toggle-hint");
+            if (hint) {
+              hint.textContent = item.classList.contains("expanded") ? "Tap to collapse" : "Tap to expand";
+            }
+          });
+        });
       } catch (err) {
         container.innerHTML = `
           <div class="error-msg">
             Calendar load failed (${err.message}). If using a direct Outlook.com ICS link, route it through a Cloudflare Worker/Pages Function to add CORS headers.
           </div>`;
       }
+    }
+
+    function cleanDescription(text) {
+      return text
+        .replace(/<[^>]*>/g, " ")
+        .replace(/\s+\n/g, "\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
     }
 
     function escapeHtml(str) {
