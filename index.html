@@ -34,7 +34,7 @@
     }
 
     header {
-      max-width: 1400px;
+      max-width: 1500px;
       margin: 0 auto 20px auto;
       display: flex;
       flex-wrap: wrap;
@@ -74,11 +74,18 @@
 
     /* Responsive Grid: Multi-column on desktop, single-column stack on mobile */
     .dashboard-grid {
-      max-width: 1400px;
+      max-width: 1500px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
       gap: 18px;
+    }
+
+    /* Desktop-favored wide cards (Weather Station & Route Map) */
+    @media (min-width: 900px) {
+      .card-wide {
+        grid-column: span 2;
+      }
     }
 
     .card {
@@ -116,12 +123,12 @@
       color: var(--accent);
     }
 
-    /* 1. Weather Station Iframe */
+    /* 1. Weather Station Iframe — Taller & wider for Desktop viewing */
     .iframe-wrapper {
       position: relative;
       width: 100%;
       flex: 1;
-      min-height: 260px;
+      min-height: 520px;
       border-radius: 10px;
       overflow: hidden;
       background: #0b1120;
@@ -133,7 +140,7 @@
     .iframe-wrapper iframe {
       width: 100%;
       height: 100%;
-      min-height: 260px;
+      min-height: 520px;
       border: none;
     }
 
@@ -201,7 +208,7 @@
       flex-direction: column;
       gap: 10px;
       overflow-y: auto;
-      max-height: 320px;
+      max-height: 360px;
     }
 
     .event-item {
@@ -267,12 +274,18 @@
       overflow: visible;
     }
 
-    /* 4. Trail Map Card */
+    /* 4. Maps (Trail Map & Group 9 PDF Image) */
     .trail-map-img {
       width: 100%;
       height: auto;
       display: block;
       border-radius: 10px;
+      border: 1px solid var(--card-border);
+      transition: opacity 0.15s ease;
+    }
+
+    .trail-map-img:hover {
+      opacity: 0.92;
     }
 
     /* 5. Patrol Jotform Buttons */
@@ -319,6 +332,7 @@
     @media (max-width: 480px) {
       body { padding: 12px; }
       .dashboard-grid { grid-template-columns: 1fr; }
+      .iframe-wrapper, .iframe-wrapper iframe { min-height: 360px; }
     }
   </style>
 </head>
@@ -334,8 +348,8 @@
 
   <main class="dashboard-grid">
 
-    <!-- CARD 1: PERSONAL WEATHER STATION EMBED -->
-    <section class="card">
+    <!-- CARD 1: PERSONAL WEATHER STATION EMBED (WIDE DESKTOP VIEW) -->
+    <section class="card card-wide">
       <div class="card-header">
         <span class="card-title">Personal Weather Station</span>
         <span class="badge">Live Embed</span>
@@ -354,7 +368,23 @@
       <div id="weather-content">Loading forecast...</div>
     </section>
 
-    <!-- CARD 3: MICROSOFT OUTLOOK CALENDAR -->
+    <!-- CARD 3: GROUP 9 ROUTE / ACCESS OVERLAY MAP (FROM PDF) -->
+    <section class="card card-wide">
+      <div class="card-header">
+        <span class="card-title">Trail &amp; Access Route Overlay (Group 9)</span>
+        <a href="group-9-map.png" target="_blank" rel="noopener" class="badge" style="text-decoration: none;">Open Full Size &nearr;</a>
+      </div>
+      <a href="group-9-map.png" target="_blank" rel="noopener" title="Click to open full-resolution map">
+        <img
+          src="group-9-map.png"
+          alt="BikePark Wales Trail and Access Route Overlay"
+          class="trail-map-img"
+          loading="lazy"
+        />
+      </a>
+    </section>
+
+    <!-- CARD 4: MICROSOFT OUTLOOK CALENDAR -->
     <section class="card">
       <div class="card-header">
         <span class="card-title">Outlook Calendar</span>
@@ -363,7 +393,7 @@
       <div id="calendar-content" class="event-list">Loading calendar...</div>
     </section>
 
-    <!-- CARD 4: BIKEPARK WALES TRAIL MAP -->
+    <!-- CARD 5: BIKEPARK WALES TRAIL MAP -->
     <section class="card">
       <div class="card-header">
         <span class="card-title">BikePark Wales Trail Map</span>
@@ -379,7 +409,7 @@
       </a>
     </section>
 
-    <!-- CARD 5: PATROL & MEDIC FORMS -->
+    <!-- CARD 6: PATROL & MEDIC FORMS -->
     <section class="card">
       <div class="card-header">
         <span class="card-title">Patrol &amp; Medic Forms</span>
@@ -410,7 +440,7 @@
      * =========================================================================
      */
     const CONFIG = {
-      // 1. WeatherLink Embed URL
+      // 1. WeatherLink Embed URL (Tip: Replace '/slim' with your full desktop embed URL from WeatherLink if available)
       weatherStationEmbedUrl: "https://www.weatherlink.com/embeddablePage/show/adc4b0cd53534e1eb28794fd39806e08/slim",
 
       // 2. Open-Meteo Forecast Settings (UK Met Office seamless model)
