@@ -79,9 +79,10 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
       gap: 18px;
+      align-items: start;
     }
 
-    /* Desktop-favored wide cards (Weather Station & Route Map) */
+    /* Desktop-favored wide cards */
     @media (min-width: 900px) {
       .card-wide {
         grid-column: span 2;
@@ -96,7 +97,6 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      min-height: 300px;
     }
 
     .card-header {
@@ -123,12 +123,12 @@
       color: var(--accent);
     }
 
-    /* 1. Weather Station Iframe — Taller & wider for Desktop viewing */
+    /* 1. Weather Station Iframe */
     .iframe-wrapper {
       position: relative;
       width: 100%;
-      flex: 1;
-      min-height: 520px;
+      max-width: 760px;
+      height: 200px;
       border-radius: 10px;
       overflow: hidden;
       background: #0b1120;
@@ -138,10 +138,11 @@
     }
 
     .iframe-wrapper iframe {
-      width: 100%;
-      height: 100%;
-      min-height: 520px;
+      width: 760px;
+      max-width: 100%;
+      height: 200px;
       border: none;
+      display: block;
     }
 
     .placeholder-box {
@@ -332,7 +333,6 @@
     @media (max-width: 480px) {
       body { padding: 12px; }
       .dashboard-grid { grid-template-columns: 1fr; }
-      .iframe-wrapper, .iframe-wrapper iframe { min-height: 360px; }
     }
   </style>
 </head>
@@ -348,8 +348,26 @@
 
   <main class="dashboard-grid">
 
-    <!-- CARD 1: PERSONAL WEATHER STATION EMBED (WIDE DESKTOP VIEW) -->
-    <section class="card card-wide">
+    <!-- TOP LEFT: OPEN-METEO REGIONAL FORECAST -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Regional Forecast</span>
+        <span class="badge" id="weather-location-label">Merthyr Tydfil</span>
+      </div>
+      <div id="weather-content">Loading forecast...</div>
+    </section>
+
+    <!-- TOP RIGHT: MICROSOFT OUTLOOK CALENDAR -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Outlook Calendar</span>
+        <span class="badge">Upcoming</span>
+      </div>
+      <div id="calendar-content" class="event-list">Loading calendar...</div>
+    </section>
+
+    <!-- PERSONAL WEATHER STATION EMBED -->
+    <section class="card">
       <div class="card-header">
         <span class="card-title">Personal Weather Station</span>
         <span class="badge">Live Embed</span>
@@ -359,16 +377,29 @@
       </div>
     </section>
 
-    <!-- CARD 2: OPEN-METEO REGIONAL FORECAST -->
+    <!-- PATROL & MEDIC FORMS -->
     <section class="card">
       <div class="card-header">
-        <span class="card-title">Regional Forecast</span>
-        <span class="badge" id="weather-location-label">Merthyr Tydfil</span>
+        <span class="card-title">Patrol &amp; Medic Forms</span>
+        <span class="badge">Jotform</span>
       </div>
-      <div id="weather-content">Loading forecast...</div>
+      <div class="form-links">
+        <a href="https://form.jotform.com/251403942116045" target="_blank" rel="noopener" class="form-btn urgent">
+          <span>Incident Report Forms</span>
+          <span>&nearr;</span>
+        </a>
+        <a href="https://form.jotform.com/251982694653067" target="_blank" rel="noopener" class="form-btn urgent">
+          <span>First Aid Accident Trail Inspection</span>
+          <span>&nearr;</span>
+        </a>
+        <a href="https://form.jotform.com/260042309466352" target="_blank" rel="noopener" class="form-btn">
+          <span>M check</span>
+          <span>&nearr;</span>
+        </a>
+      </div>
     </section>
 
-    <!-- CARD 3: GROUP 9 ROUTE / ACCESS OVERLAY MAP (FROM PDF) -->
+    <!-- GROUP 9 ROUTE / ACCESS OVERLAY MAP (FROM PDF) -->
     <section class="card card-wide">
       <div class="card-header">
         <span class="card-title">Trail &amp; Access Route Overlay (Group 9)</span>
@@ -384,16 +415,7 @@
       </a>
     </section>
 
-    <!-- CARD 4: MICROSOFT OUTLOOK CALENDAR -->
-    <section class="card">
-      <div class="card-header">
-        <span class="card-title">Outlook Calendar</span>
-        <span class="badge">Upcoming</span>
-      </div>
-      <div id="calendar-content" class="event-list">Loading calendar...</div>
-    </section>
-
-    <!-- CARD 5: BIKEPARK WALES TRAIL MAP -->
+    <!-- BIKEPARK WALES TRAIL MAP -->
     <section class="card">
       <div class="card-header">
         <span class="card-title">BikePark Wales Trail Map</span>
@@ -409,28 +431,6 @@
       </a>
     </section>
 
-    <!-- CARD 6: PATROL & MEDIC FORMS -->
-    <section class="card">
-      <div class="card-header">
-        <span class="card-title">Patrol &amp; Medic Forms</span>
-        <span class="badge">Jotform</span>
-      </div>
-      <div class="form-links">
-        <a href="https://form.jotform.com/251403942116045" target="_blank" rel="noopener" class="form-btn urgent">
-          <span>Incident Report Forms</span>
-          <span>&nearr;</span>
-        </a>
-        <a href="https://form.jotform.com/251403942116045" target="_blank" rel="noopener" class="form-btn urgent">
-          <span>First Aid Accident Trail Inspection</span>
-          <span>&nearr;</span>
-        </a>
-        <a href="https://form.jotform.com/260042309466352" target="_blank" rel="noopener" class="form-btn">
-          <span>M check</span>
-          <span>&nearr;</span>
-        </a>
-      </div>
-    </section>
-
   </main>
 
   <script>
@@ -440,7 +440,7 @@
      * =========================================================================
      */
     const CONFIG = {
-      // 1. WeatherLink Embed URL (Tip: Replace '/slim' with your full desktop embed URL from WeatherLink if available)
+      // 1. WeatherLink Embed URL
       weatherStationEmbedUrl: "https://www.weatherlink.com/embeddablePage/show/adc4b0cd53534e1eb28794fd39806e08/signature",
 
       // 2. Open-Meteo Forecast Settings (UK Met Office seamless model)
@@ -469,7 +469,7 @@
           </div>`;
         return;
       }
-      container.innerHTML = `<iframe src="${CONFIG.weatherStationEmbedUrl}" loading="lazy" title="Personal Weather Station"></iframe>`;
+      container.innerHTML = `<iframe src="${CONFIG.weatherStationEmbedUrl}" width="760" height="200" frameborder="0" loading="lazy" title="Personal Weather Station"></iframe>`;
     }
 
     /**
@@ -484,222 +484,4 @@
 
       try {
         const res = await fetch(url);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-
-        const unitSymbol = temperatureUnit === "fahrenheit" ? "°F" : "°C";
-        const current = data.current;
-        const daily = data.daily;
-
-        // Match current hour index for freezing level height (metres -> metres & feet)
-        const currentHourPrefix = current.time.slice(0, 13);
-        const hourIdx = data.hourly?.time?.findIndex(t => t.startsWith(currentHourPrefix)) ?? -1;
-        const freezeM = hourIdx !== -1 ? data.hourly.freezing_level_height[hourIdx] : null;
-        const freezeText = freezeM !== null && freezeM !== undefined
-          ? `${Math.round(freezeM)}m (${Math.round(freezeM * 3.28084)}ft)`
-          : "N/A";
-
-        // Highlight gusts in red if >= 35 mph
-        const gusts = Math.round(current.wind_gusts_10m ?? 0);
-        const gustStyle = gusts >= 35 ? "color: var(--danger); font-weight: 700;" : "color: var(--text-main); font-weight: 600;";
-
-        // Highlight freezing level in red if <= 500m
-        const freezeStyle = (freezeM !== null && freezeM <= 500) ? "color: var(--danger); font-weight: 700;" : "color: var(--text-main); font-weight: 600;";
-
-        // Today's sunrise and sunset (index 0)
-        const sunriseDate = new Date(daily.sunrise[0]);
-        const sunsetDate = new Date(daily.sunset[0]);
-        const timeOpts = { hour: "2-digit", minute: "2-digit" };
-        const sunriseStr = sunriseDate.toLocaleTimeString([], timeOpts);
-        const sunsetStr = sunsetDate.toLocaleTimeString([], timeOpts);
-
-        // Calculate time remaining until sunset
-        const diffMins = Math.round((sunsetDate - new Date()) / 60000);
-        let daylightStatus = "After sunset";
-        if (diffMins > 0) {
-          const hrs = Math.floor(diffMins / 60);
-          const mins = diffMins % 60;
-          daylightStatus = hrs > 0 ? `${hrs}h ${mins}m light left` : `${mins}m light left`;
-        }
-
-        let dailyHtml = daily.time.map((dateStr, i) => {
-          const dayLabel = new Date(dateStr + "T00:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
-          const maxT = Math.round(daily.temperature_2m_max[i]);
-          const minT = Math.round(daily.temperature_2m_min[i]);
-          const rain = daily.precipitation_probability_max[i] ?? 0;
-          return `
-            <div class="forecast-row">
-              <span>${dayLabel}</span>
-              <span style="color: var(--text-muted)">Rain: ${rain}%</span>
-              <span><strong>${maxT}${unitSymbol}</strong> / ${minT}${unitSymbol}</span>
-            </div>`;
-        }).join("");
-
-        container.innerHTML = `
-          <div class="current-weather">
-            <div>
-              <div class="temp-big">${Math.round(current.temperature_2m)}${unitSymbol}</div>
-              <div style="font-size: 0.85rem; color: var(--text-muted);">${weatherCodeToText(current.weather_code)}</div>
-            </div>
-            <div style="text-align: right; font-size: 0.85rem; color: var(--text-muted);">
-              <div>Wind: ${Math.round(current.wind_speed_10m)} ${windSpeedUnit} (Gusts: <span style="${gustStyle}">${gusts} ${windSpeedUnit}</span>)</div>
-              <div>Freezing Lvl: <span style="${freezeStyle}">${freezeText}</span></div>
-              <div>Humidity: ${current.relative_humidity_2m}%</div>
-            </div>
-          </div>
-          <div class="sun-times">
-            <span>Sunrise: <strong>${sunriseStr}</strong></span>
-            <span>Sunset: <strong>${sunsetStr}</strong></span>
-            <span style="color: var(--accent); font-weight: 600;">${daylightStatus}</span>
-          </div>
-          <div class="forecast-list">${dailyHtml}</div>
-        `;
-      } catch (err) {
-        container.innerHTML = `<div class="error-msg">Failed to load forecast data: ${err.message}</div>`;
-      }
-    }
-
-    function weatherCodeToText(code) {
-      const codes = {
-        0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
-        45: "Fog", 48: "Depositing rime fog",
-        51: "Light drizzle", 53: "Moderate drizzle", 55: "Dense drizzle",
-        61: "Slight rain", 63: "Moderate rain", 65: "Heavy rain",
-        71: "Slight snow", 73: "Moderate snow", 75: "Heavy snow",
-        80: "Rain showers", 81: "Moderate showers", 82: "Violent showers",
-        95: "Thunderstorm"
-      };
-      return codes[code] || `Weather code ${code}`;
-    }
-
-    /**
-     * 3. FETCH & PARSE MICROSOFT OUTLOOK ICS FEED (CLICKABLE EXPANDABLE DETAILS)
-     */
-    async function loadOutlookCalendar() {
-      const container = document.getElementById("calendar-content");
-
-      if (!CONFIG.outlookIcsUrl) {
-        container.innerHTML = `
-          <div class="placeholder-box">
-            <strong>Outlook Calendar Slot Ready</strong><br><br>
-            1. In Outlook Web: <em>Settings &rarr; Calendar &rarr; Shared calendars &rarr; Publish a calendar</em> (copy the ICS link).<br>
-            2. Add the URL to <code>CONFIG.outlookIcsUrl</code> (use a Cloudflare Worker/Pages Function proxy if Outlook blocks browser CORS).
-          </div>`;
-        return;
-      }
-
-      try {
-        const res = await fetch(CONFIG.outlookIcsUrl);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const icsText = await res.text();
-
-        const jcalData = ICAL.parse(icsText);
-        const comp = new ICAL.Component(jcalData);
-        const vevents = comp.getAllSubcomponents("vevent");
-
-        const now = new Date();
-        const upcoming = vevents
-          .map(v => new ICAL.Event(v))
-          .filter(ev => ev.endDate && ev.endDate.toJSDate() >= now)
-          .sort((a, b) => a.startDate.toJSDate() - b.startDate.toJSDate())
-          .slice(0, 8);
-
-        if (upcoming.length === 0) {
-          container.innerHTML = `<div class="placeholder-box">No upcoming events found.</div>`;
-          return;
-        }
-
-        container.innerHTML = upcoming.map(ev => {
-          const start = ev.startDate.toJSDate();
-          const end = ev.endDate.toJSDate();
-          const sameDay = start.toDateString() === end.toDateString();
-
-          const datePart = start.toLocaleDateString(undefined, {
-            weekday: "short", month: "short", day: "numeric"
-          });
-          const startTime = start.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-          const endTime = end.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
-          let timeLabel = `${datePart} · ${startTime} – ${endTime}`;
-          if (ev.startDate.isDate) {
-            timeLabel = `${datePart} · All day`;
-          } else if (!sameDay) {
-            const endDatePart = end.toLocaleDateString(undefined, {
-              weekday: "short", month: "short", day: "numeric"
-            });
-            timeLabel = `${datePart} ${startTime} – ${endDatePart} ${endTime}`;
-          }
-
-          const locationHtml = ev.location
-            ? `<div class="event-location">📍 ${escapeHtml(ev.location)}</div>`
-            : "";
-
-          const rawDesc = cleanDescription(ev.description || "");
-          const hasLongDesc = rawDesc.length > 140 || rawDesc.split("\n").length > 3;
-          const descHtml = rawDesc
-            ? `<div class="event-desc">${escapeHtml(rawDesc)}</div>`
-            : "";
-
-          const hintHtml = hasLongDesc
-            ? `<span class="event-toggle-hint">Tap to expand</span>`
-            : "";
-
-          const itemClass = hasLongDesc ? "event-item expandable" : "event-item";
-
-          return `
-            <div class="${itemClass}">
-              <div class="event-time">${timeLabel}</div>
-              <div class="event-title">
-                <span>${escapeHtml(ev.summary || "Untitled Event")}</span>
-                ${hintHtml}
-              </div>
-              ${locationHtml}
-              ${descHtml}
-            </div>`;
-        }).join("");
-
-        container.querySelectorAll(".event-item.expandable").forEach(item => {
-          item.addEventListener("click", () => {
-            item.classList.toggle("expanded");
-            const hint = item.querySelector(".event-toggle-hint");
-            if (hint) {
-              hint.textContent = item.classList.contains("expanded") ? "Tap to collapse" : "Tap to expand";
-            }
-          });
-        });
-      } catch (err) {
-        container.innerHTML = `
-          <div class="error-msg">
-            Calendar load failed (${err.message}). If using a direct Outlook.com ICS link, route it through a Cloudflare Worker/Pages Function to add CORS headers.
-          </div>`;
-      }
-    }
-
-    function cleanDescription(text) {
-      return text
-        .replace(/<[^>]*>/g, " ")
-        .replace(/\s+\n/g, "\n")
-        .replace(/\n{3,}/g, "\n\n")
-        .trim();
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    function initDashboard() {
-      loadWeatherStation();
-      loadOpenMeteo();
-      loadOutlookCalendar();
-      document.getElementById("last-updated").textContent =
-        "Updated " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    }
-
-    // Initial load + automatic refresh every 10 minutes
-    initDashboard();
-    setInterval(initDashboard, 10 * 60 * 1000);
-  </script>
-</body>
-</html>
+        if (!res.ok) throw new
