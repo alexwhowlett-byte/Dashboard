@@ -79,9 +79,10 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
       gap: 18px;
+      align-items: start;
     }
 
-    /* Desktop-favored wide cards (Weather Station & Route Map) */
+    /* Desktop-favored wide cards */
     @media (min-width: 900px) {
       .card-wide {
         grid-column: span 2;
@@ -96,7 +97,6 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      min-height: 300px;
     }
 
     .card-header {
@@ -123,12 +123,12 @@
       color: var(--accent);
     }
 
-    /* 1. Weather Station Iframe — Taller & wider for Desktop viewing */
+    /* 1. Weather Station Iframe — Sized for 760x200 signature widget */
     .iframe-wrapper {
       position: relative;
       width: 100%;
-      flex: 1;
-      min-height: 520px;
+      max-width: 760px;
+      height: 200px;
       border-radius: 10px;
       overflow: hidden;
       background: #0b1120;
@@ -138,10 +138,11 @@
     }
 
     .iframe-wrapper iframe {
-      width: 100%;
-      height: 100%;
-      min-height: 520px;
+      width: 760px;
+      max-width: 100%;
+      height: 200px;
       border: none;
+      display: block;
     }
 
     .placeholder-box {
@@ -332,7 +333,6 @@
     @media (max-width: 480px) {
       body { padding: 12px; }
       .dashboard-grid { grid-template-columns: 1fr; }
-      .iframe-wrapper, .iframe-wrapper iframe { min-height: 360px; }
     }
   </style>
 </head>
@@ -348,18 +348,7 @@
 
   <main class="dashboard-grid">
 
-    <!-- CARD 1: PERSONAL WEATHER STATION EMBED (WIDE DESKTOP VIEW) -->
-    <section class="card card-wide">
-      <div class="card-header">
-        <span class="card-title">Personal Weather Station</span>
-        <span class="badge">Live Embed</span>
-      </div>
-      <div class="iframe-wrapper" id="station-container">
-        <!-- Populated automatically from CONFIG.weatherStationEmbedUrl -->
-      </div>
-    </section>
-
-    <!-- CARD 2: OPEN-METEO REGIONAL FORECAST -->
+    <!-- TOP LEFT: OPEN-METEO REGIONAL FORECAST -->
     <section class="card">
       <div class="card-header">
         <span class="card-title">Regional Forecast</span>
@@ -368,7 +357,47 @@
       <div id="weather-content">Loading forecast...</div>
     </section>
 
-    <!-- CARD 3: GROUP 9 ROUTE / ACCESS OVERLAY MAP (FROM PDF) -->
+    <!-- TOP RIGHT: MICROSOFT OUTLOOK CALENDAR -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Outlook Calendar</span>
+        <span class="badge">Upcoming</span>
+      </div>
+      <div id="calendar-content" class="event-list">Loading calendar...</div>
+    </section>
+
+    <!-- PERSONAL WEATHER STATION EMBED -->
+    <section class="card card-wide">
+      <div class="card-header">
+        <span class="card-title">Personal Weather Station</span>
+        <span class="badge">Live Embed</span>
+      </div>
+      <div class="iframe-wrapper" id="station-container"></div>
+    </section>
+
+    <!-- PATROL & MEDIC FORMS -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Patrol &amp; Medic Forms</span>
+        <span class="badge">Jotform</span>
+      </div>
+      <div class="form-links">
+        <a href="https://form.jotform.com/251403942116045" target="_blank" rel="noopener" class="form-btn urgent">
+          <span>Incident Report Forms</span>
+          <span>&nearr;</span>
+        </a>
+        <a href="https://form.jotform.com/251982694653067" target="_blank" rel="noopener" class="form-btn urgent">
+          <span>First Aid Accident Trail Inspection</span>
+          <span>&nearr;</span>
+        </a>
+        <a href="https://form.jotform.com/260042309466352" target="_blank" rel="noopener" class="form-btn">
+          <span>M check</span>
+          <span>&nearr;</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- GROUP 9 ROUTE / ACCESS OVERLAY MAP -->
     <section class="card card-wide">
       <div class="card-header">
         <span class="card-title">Trail &amp; Access Route Overlay (Group 9)</span>
@@ -384,16 +413,7 @@
       </a>
     </section>
 
-    <!-- CARD 4: MICROSOFT OUTLOOK CALENDAR -->
-    <section class="card">
-      <div class="card-header">
-        <span class="card-title">Outlook Calendar</span>
-        <span class="badge">Upcoming</span>
-      </div>
-      <div id="calendar-content" class="event-list">Loading calendar...</div>
-    </section>
-
-    <!-- CARD 5: BIKEPARK WALES TRAIL MAP -->
+    <!-- BIKEPARK WALES TRAIL MAP -->
     <section class="card">
       <div class="card-header">
         <span class="card-title">BikePark Wales Trail Map</span>
@@ -409,72 +429,30 @@
       </a>
     </section>
 
-    <!-- CARD 6: PATROL & MEDIC FORMS -->
-    <section class="card">
-      <div class="card-header">
-        <span class="card-title">Patrol &amp; Medic Forms</span>
-        <span class="badge">Jotform</span>
-      </div>
-      <div class="form-links">
-        <a href="https://form.jotform.com/251403942116045" target="_blank" rel="noopener" class="form-btn urgent">
-          <span>Incident Report Forms</span>
-          <span>&nearr;</span>
-        </a>
-        <a href="https://form.jotform.com/251403942116045" target="_blank" rel="noopener" class="form-btn urgent">
-          <span>First Aid Accident Trail Inspection</span>
-          <span>&nearr;</span>
-        </a>
-        <a href="https://form.jotform.com/260042309466352" target="_blank" rel="noopener" class="form-btn">
-          <span>M check</span>
-          <span>&nearr;</span>
-        </a>
-      </div>
-    </section>
-
   </main>
 
   <script>
-    /**
-     * =========================================================================
-     * DASHBOARD CONFIGURATION — EDIT YOUR URLS & COORDINATES HERE
-     * =========================================================================
-     */
     const CONFIG = {
-      // 1. WeatherLink Embed URL (Tip: Replace '/slim' with your full desktop embed URL from WeatherLink if available)
       weatherStationEmbedUrl: "https://www.weatherlink.com/embeddablePage/show/adc4b0cd53534e1eb28794fd39806e08/signature",
-
-      // 2. Open-Meteo Forecast Settings (UK Met Office seamless model)
       weather: {
         locationName: "Merthyr Tydfil",
         latitude: 51.748,
         longitude: -3.378,
-        temperatureUnit: "celsius", // "celsius" or "fahrenheit"
-        windSpeedUnit: "mph"        // "kmh", "mph", "ms", or "kn"
+        temperatureUnit: "celsius",
+        windSpeedUnit: "mph"
       },
-
-      // 3. Microsoft Outlook Published ICS URL (or "/calendar" via Cloudflare Pages Function)
       outlookIcsUrl: "/calendar"
     };
 
-    /**
-     * 1. RENDER WEATHER STATION IFRAME
-     */
     function loadWeatherStation() {
       const container = document.getElementById("station-container");
       if (!CONFIG.weatherStationEmbedUrl) {
-        container.innerHTML = `
-          <div class="placeholder-box">
-            <strong>Weather Station Slot Ready</strong><br><br>
-            Paste your station's embed URL into <code>CONFIG.weatherStationEmbedUrl</code> inside the HTML file.
-          </div>`;
+        container.innerHTML = '<div class="placeholder-box"><strong>Weather Station Slot Ready</strong></div>';
         return;
       }
-      container.innerHTML = `<iframe src="${CONFIG.weatherStationEmbedUrl}" loading="lazy" title="Personal Weather Station"></iframe>`;
+      container.innerHTML = `<iframe src="${CONFIG.weatherStationEmbedUrl}" width="760" height="200" frameborder="0" loading="lazy" title="Personal Weather Station"></iframe>`;
     }
 
-    /**
-     * 2. FETCH & RENDER OPEN-METEO FORECAST (SUNRISE/SET, GUSTS & FREEZING LEVEL)
-     */
     async function loadOpenMeteo() {
       const container = document.getElementById("weather-content");
       document.getElementById("weather-location-label").textContent = CONFIG.weather.locationName;
@@ -491,7 +469,6 @@
         const current = data.current;
         const daily = data.daily;
 
-        // Match current hour index for freezing level height (metres -> metres & feet)
         const currentHourPrefix = current.time.slice(0, 13);
         const hourIdx = data.hourly?.time?.findIndex(t => t.startsWith(currentHourPrefix)) ?? -1;
         const freezeM = hourIdx !== -1 ? data.hourly.freezing_level_height[hourIdx] : null;
@@ -499,21 +476,16 @@
           ? `${Math.round(freezeM)}m (${Math.round(freezeM * 3.28084)}ft)`
           : "N/A";
 
-        // Highlight gusts in red if >= 35 mph
         const gusts = Math.round(current.wind_gusts_10m ?? 0);
         const gustStyle = gusts >= 35 ? "color: var(--danger); font-weight: 700;" : "color: var(--text-main); font-weight: 600;";
-
-        // Highlight freezing level in red if <= 500m
         const freezeStyle = (freezeM !== null && freezeM <= 500) ? "color: var(--danger); font-weight: 700;" : "color: var(--text-main); font-weight: 600;";
 
-        // Today's sunrise and sunset (index 0)
         const sunriseDate = new Date(daily.sunrise[0]);
         const sunsetDate = new Date(daily.sunset[0]);
         const timeOpts = { hour: "2-digit", minute: "2-digit" };
         const sunriseStr = sunriseDate.toLocaleTimeString([], timeOpts);
         const sunsetStr = sunsetDate.toLocaleTimeString([], timeOpts);
 
-        // Calculate time remaining until sunset
         const diffMins = Math.round((sunsetDate - new Date()) / 60000);
         let daylightStatus = "After sunset";
         if (diffMins > 0) {
@@ -572,19 +544,11 @@
       return codes[code] || `Weather code ${code}`;
     }
 
-    /**
-     * 3. FETCH & PARSE MICROSOFT OUTLOOK ICS FEED (CLICKABLE EXPANDABLE DETAILS)
-     */
     async function loadOutlookCalendar() {
       const container = document.getElementById("calendar-content");
 
       if (!CONFIG.outlookIcsUrl) {
-        container.innerHTML = `
-          <div class="placeholder-box">
-            <strong>Outlook Calendar Slot Ready</strong><br><br>
-            1. In Outlook Web: <em>Settings &rarr; Calendar &rarr; Shared calendars &rarr; Publish a calendar</em> (copy the ICS link).<br>
-            2. Add the URL to <code>CONFIG.outlookIcsUrl</code> (use a Cloudflare Worker/Pages Function proxy if Outlook blocks browser CORS).
-          </div>`;
+        container.innerHTML = '<div class="placeholder-box"><strong>Outlook Calendar Slot Ready</strong></div>';
         return;
       }
 
@@ -605,7 +569,7 @@
           .slice(0, 8);
 
         if (upcoming.length === 0) {
-          container.innerHTML = `<div class="placeholder-box">No upcoming events found.</div>`;
+          container.innerHTML = '<div class="placeholder-box">No upcoming events found.</div>';
           return;
         }
 
@@ -697,7 +661,6 @@
         "Updated " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     }
 
-    // Initial load + automatic refresh every 10 minutes
     initDashboard();
     setInterval(initDashboard, 10 * 60 * 1000);
   </script>
